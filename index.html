@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Filipino Word Meaning Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ffb3dd, #a3c7ff);
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        color: #333;
+    }
+
+    h1 {
+        margin-top: 20px;
+        font-size: 30px;
+        color: #fff;
+        text-shadow: 0px 0px 5px #0003;
+    }
+
+    #quiz-box {
+        background: white;
+        width: 90%;
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 0 15px #0002;
+    }
+
+    img {
+        width: 200px;
+        border-radius: 15px;
+        margin: 10px 0;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0;
+        border: none;
+        background: #ff7ac6;
+        color: white;
+        border-radius: 10px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    button:hover { background: #ff4daf; }
+
+    #leaderboard {
+        padding: 15px;
+        background: #ffffffaa;
+        border-radius: 10px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 600px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Filipino Word Meaning Quiz</h1>
+
+<!-- Background Music -->
+<audio id="bgm" src="music.mp3" autoplay loop></audio>
+
+<div id="quiz-box">
+    <h2 id="word"></h2>
+    <img id="pic" src="">
+    <div id="choices"></div>
+    <h3 id="progress"></h3>
+</div>
+
+<div id="leaderboard">
+    <h2>🏆 Leaderboard</h2>
+    <ol id="board-list"></ol>
+</div>
+
+<script>
+// 30 QUESTIONS
+let questions = [
+{word:"Marubdob",meaning:"Matinding damdamin o pagnanasa",image:"images/burning-heart.jpg"},
+{word:"Halimuyak",meaning:"Kaaya-ayang amoy",image:"images/fragrance.jpg"},
+{word:"Tangan",meaning:"Hawak",image:"images/hand-holding.jpg"},
+{word:"Gunita",meaning:"Alaala",image:"images/memories.jpg"},
+{word:"Uhay",meaning:"Butil ng palay",image:"images/rice-grain.jpg"},
+{word:"Dako",meaning:"Lugar o bahagi",image:"images/location.jpg"},
+{word:"Kisapmata",meaning:"Sandaling sandali",image:"images/blink.jpg"},
+{word:"Lipon",meaning:"Grupo o pangkat",image:"images/group.jpg"},
+{word:"Suyo",meaning:"Paglalambing",image:"images/cute-heart.jpg"},
+{word:"Mapagkupkop",meaning:"Mapag-alaga",image:"images/care.jpg"},
+
+{word:"Alingasngas",meaning:"Tsismis o balita",image:"images/gossip.jpg"},
+{word:"Tigmamanukin",meaning:"Palatandaan mula sa ibon",image:"images/bird-sign.jpg"},
+{word:"Pipi",meaning:"Hindi nakakapagsalita",image:"images/no-voice.jpg"},
+{word:"Dalisay",meaning:"Puro o malinis",image:"images/pure-water.jpg"},
+{word:"Mithi",meaning:"Pangarap",image:"images/dream.jpg"},
+{word:"Kahapishap",meaning:"Matinding lungkot",image:"images/sadness.jpg"},
+{word:"Guniguni",meaning:"Imaginasyon o akala",image:"images/imagination.jpg"},
+{word:"Luksa",meaning:"Pagdadalamhati",image:"images/mourning.jpg"},
+{word:"Maharlika",meaning:"May dangal",image:"images/noble.jpg"},
+{word:"Salinlahi",meaning:"Henerasyon",image:"images/generation.jpg"},
+
+{word:"Sipnayan",meaning:"Matematika",image:"images/math.jpg"},
+{word:"Balintataw",meaning:"Itim ng mata",image:"images/eye.jpg"},
+{word:"Panginorin",meaning:"Tanawin ng langit",image:"images/skyline.jpg"},
+{word:"Lunggati",meaning:"Pinakamalaking hangarin",image:"images/aspiration.jpg"},
+{word:"Marahuyo",meaning:"Mabighani",image:"images/enchant.jpg"},
+{word:"Pook-sapot",meaning:"Website",image:"images/website.jpg"},
+{word:"Pahatid",meaning:"Mensahe",image:"images/message.jpg"},
+{word:"Talâ",meaning:"Entry sa listahan",image:"images/list.jpg"},
+{word:"Sampalataya",meaning:"Paniniwala",image:"images/faith.jpg"},
+{word:"Panaghoy",meaning:"Matinding pag-iyak",image:"images/crying.jpg"}
+];
+
+// Shuffle questions
+questions = questions.sort(() => Math.random() - 0.5);
+
+let index = 0;
+let score = 0;
+
+// Show question
+function loadQuestion() {
+    let q = questions[index];
+    document.getElementById("word").textContent = "Ano ang kahulugan ng: " + q.word;
+    document.getElementById("pic").src = q.image;
+    document.getElementById("progress").textContent = 
+        `Question ${index+1} of ${questions.length}`;
+
+    let choicesBox = document.getElementById("choices");
+    choicesBox.innerHTML = "";
+
+    // Generate choices
+    let wrongChoices = questions
+        .filter(x => x.meaning !== q.meaning)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3)
+        .map(x => x.meaning);
+
+    let allChoices = [...wrongChoices, q.meaning].sort(() => Math.random() - 0.5);
+
+    allChoices.forEach(choice => {
+        let btn = document.createElement("button");
+        btn.textContent = choice;
+        btn.onclick = () => checkAnswer(choice);
+        choicesBox.appendChild(btn);
+    });
+}
+
+function checkAnswer(ans) {
+    if (ans === questions[index].meaning) score++;
+
+    index++;
+
+    if (index < questions.length) {
+        loadQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function finishQuiz() {
+    let name = prompt("Enter your name for the leaderboard:");
+    if (!name) name = "Anonymous";
+
+    saveScore(name, score);
+
+    alert(`Quiz Finished!\nYour Score: ${score} / ${questions.length}`);
+    showBoard();
+}
+
+// Leaderboard
+function saveScore(name, score) {
+    let board = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    board.push({name, score});
+    board.sort((a,b) => b.score - a.score);
+    board = board.slice(0, 10);
+    localStorage.setItem("leaderboard", JSON.stringify(board));
+}
+
+function showBoard() {
+    let board = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    let list = document.getElementById("board-list");
+    list.innerHTML = "";
+    board.forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = `${item.name} — ${item.score}`;
+        list.appendChild(li);
+    });
+}
+
+loadQuestion();
+showBoard();
+</script>
+
+</body>
+</html>
+<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABA..." />
